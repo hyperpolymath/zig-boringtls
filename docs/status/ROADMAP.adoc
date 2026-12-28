@@ -32,7 +32,13 @@ is TESTED versus OPEN.
   (issue #11, CORR-1). Direct Zig callers stay unprotected: Zig cannot stop a
   copy (security row 13)
 * [ ] CI lane for `just proof-check-idris2`, with Idris2 provisioned through
-  Guix or the container (closes the PROOF-STATUS §6 deviation)
+  Guix or the container (closes the PROOF-STATUS §6 deviation). The lane is
+  written (`.github/workflows/idris2-proofs.yml`: estate Guix CI image, Idris2
+  0.7.0 from the estate Guix channel); this box closes with its first green
+  run on `main`
+* [ ] Move the lane to idris2x (`idris2x pin 0.8.0`) once idris2x publishes a
+  signed channel; the contract already passes on 0.8.0 through an idris2x
+  capsule (receipt `idris2-abi-6b104b9-idris2x.adoc`)
 * [ ] External security review (see the security notes, §4)
 
 == Next actions

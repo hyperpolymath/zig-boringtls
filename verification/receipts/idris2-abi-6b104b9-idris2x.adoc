@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+// Copyright (c) Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+= Receipt: Idris2 handle-lifecycle contract on Idris2 0.8.0 through idris2x (LIN-1 to LIN-3)
+
+A record of one checker run, with the fields PROOF-POLICY §8.5.1 names. These
+are engineering claims, off the Proof Witness Grade ladder (§8.1), so this is
+a plain record and not a `proof-receipt` praxis deed. State: *current*,
+alongside `idris2-abi-d0d364d.adoc` (Idris2 0.7.0), which it does not
+supersede: the inputs are byte-identical, and this run adds a second compiler
+release, 0.8.0, reached through the estate's own toolchain launcher.
+
+[cols="1,3"]
+|===
+| Repository | `hyperpolymath/zig-boringtls`
+| Source commit | `6b104b9affff2d36769af86116193bda32246436` (the inputs are unchanged since `d0d364d`)
+| Checker | Idris 2, version 0.8.0 (`idris-lang/Idris2` commit `15a3e4e70843f7a34100f6470c04b791330788df`) on Chez Scheme 10.4.1 (release tarball sha256 `2e74952d…`), both built from pinned source by `metadatastician/idris2x` `scripts/factory/build-toolchain.sh` at idris2x commit `aac32137524e3dc688c06a5224c058c398a91ada`, packed as capsule `idris2-0.8.0-x86_64-unknown-linux-gnu-chez10.4.1.tar.gz` (sha256 `f90345f5f02662941302bccd2fcff384b5c29c343ace8f7ab96d5db0de919654`)
+| Launcher | `idris2x`, built from the same commit with `cargo build --locked --release` (binary sha256 `ba82c5d3069df3168c7d5f08d5c930171b84dc136caf0884679e835b8029e4de`). The capsule was installed through `idris2x pin 0.8.0` and `install --locked` from a one-day channel signed with a throwaway key, served on 127.0.0.1 (`scripts/factory/prove-capsule.sh`, which also passed the capsule's canaries and `idris2x selftest`). Each compiler call verified the store through `idris2x install --locked` first.
+| Trust | The throwaway key proves only that the launcher's verify path ran. It is not the idris2x release key: idris2x publishes no channel yet (its Phase 1). The capsule's provenance is this session's own build from the pinned sources above, not a signed release.
+| Image | none: a Claude Code cloud agent session, not a digest-pinned container. Not isolated in the sense of §8.2.
+| Invocation | `bash scripts/check-proofs.sh idris2` with `idris2` on `PATH` resolving to the idris2x capsule (each module: `cd src/interface && idris2 --check Abi/<M>.idr`, pass = exit 0, no `Error:` line, and `scripts/scan-dangerous.sh` clean on the module)
+| Inputs digest | `8af1f353607c62b0302b218ca2d4edf23edcfa71ce8418d46236a7df3dcae581` (§8.5.1 shell line; equal to the `d0d364d` receipt's)
+| Axioms | none (no `postulate`, `believe_me` or `assert_total`; every module `%default total`)
+| Result | PASS: 3 of 3 gated modules; every `.idr` file under `src/interface` listed. Every `failing` block in `Abi/Misuse.idr` still fails with its pinned message on 0.8.0.
+| Mutation sweep | 7 of 7 mutants killed on 0.8.0: removing the quantity-1 annotation from `close`, `handshake`, `read`, `acknowledge`, `reject` or the `withConnection` continuation, or giving `MkUr` a linear field, each makes the check fail.
+| Run | local, 2026-12-28; not CI. The CI lane (`.github/workflows/idris2-proofs.yml`) runs 0.7.0 from the estate Guix channel.
+|===
+
+== Inputs manifest
+
+----
+c840dfc995bb2b6433f0481de5cd7ea1ce54a1a230045766186cdffcc4a6feaa  src/interface/Abi/Client.idr
+369c5023bdd26ff7553faa6c7b4580bcac15d265251a68e64b40a31b42080be2  src/interface/Abi/Misuse.idr
+b0ffe33bba4fd20689d83553866d1bc7a27b402760c242e408f2c892ed8ad44d  src/interface/Abi/Tls.idr
+----
+
+== Checker output
+
+----
+=== idris2 proof check ===
+Idris 2, version 0.8.0
+
+  src/interface                  Abi/Tls.idr              PASS
+  src/interface                  Abi/Client.idr           PASS
+  src/interface                  Abi/Misuse.idr           PASS
+
+=== manifest coverage (src/interface verification/proofs/idris2) ===
+  all 3 .idr file(s) accounted for
+
+RESULT: PASS -- gated modules compile; quarantined modules still fail as recorded
+----
