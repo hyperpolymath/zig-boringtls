@@ -607,6 +607,12 @@ cmd_heal() {
 cmd_dev_shell() {
   local gm; gm=$(gpath manifest.scm)
   if have guix && [ -f "$gm" ] && ! grep -q '{{' "$gm"; then
+    local gc; gc=$(gpath channels.scm)
+    if grep -qE '^[^;]*\bidris2\b' "$gm" && [ -f "$gc" ] && ! grep -q '\{\{' "$gc"; then
+      # idris2 is only in the estate channel, so a plain `guix shell` cannot resolve it.
+      info "entering: guix time-machine -C $gc -- shell -m $gm  (exit to leave)"
+      exec guix time-machine -C "$gc" -- shell -m "$gm"
+    fi
     info "entering: guix shell -m $gm  (exit to leave)"
     exec guix shell -m "$gm"
   elif have mise; then
