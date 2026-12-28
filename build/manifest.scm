@@ -3,13 +3,14 @@
 ;;
 ;; manifest.scm — the Guix development shell for zig-boringtls.
 ;;
-;;   guix shell -m manifest.scm                  # or: just dev-shell
 ;;   guix time-machine -C channels.scm -- shell -m manifest.scm   # the pinned Guix
 ;;
 ;; Minted by provision-set from the languages detected here (idris2, zig).
-;; Tools Guix does not package: idris2 (via pack). They come from mise, which this
-;; shell provides:  guix shell -m manifest.scm -- mise install
-;; Canon: hyperpolymath/standards 3-practice/provisioning/PROVISIONING-STANDARD.adoc
+;; idris2 0.7.0 comes from the estate channel that channels.scm pins
+;; (hyperpolymath/guix-channel, module (estate packages idris)); Guix itself does
+;; not package it, so this manifest resolves only under `guix time-machine -C
+;; channels.scm` (PROVISIONING-STANDARD, "Estate channel").
+;; Canon: metadatastician/standards 3-practice/provisioning/PROVISIONING-STANDARD.adoc
 (specifications->manifest
  (list "git" "bash" "coreutils" "nss-certs" "just" "mise"
-       "shellcheck" "chez-scheme" "gmp" "gcc-toolchain" "zig"))
+       "shellcheck" "idris2" "chez-scheme" "gmp" "gcc-toolchain" "zig"))

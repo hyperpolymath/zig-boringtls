@@ -37,8 +37,10 @@ unrestricted. Found by review on #22; fixed in `d0d364d`.
 | `proven`
 | n/a | n/a | n/a
 | `verification/receipts/idris2-abi-d0d364d.adoc`: Idris2 0.7.0 on commit
-`d0d364d`, inputs digest `8af1f353…`. A local agent-session run; no CI lane
-yet.
+`d0d364d`, inputs digest `8af1f353…`, and
+`verification/receipts/idris2-abi-6b104b9-idris2x.adoc`: Idris2 0.8.0
+through idris2x, same inputs digest. Both are local agent-session runs; the
+CI lane `idris2-proofs.yml` has no recorded green run yet.
 
 | LIN-2
 | A client of `Abi.Tls` cannot express any of nine misuses. Each is rejected
@@ -56,8 +58,10 @@ module fail.
 | `proven`
 | n/a | n/a | n/a
 | `verification/receipts/idris2-abi-d0d364d.adoc`: Idris2 0.7.0 on commit
-`d0d364d`, inputs digest `8af1f353…`. A local agent-session run; no CI lane
-yet.
+`d0d364d`, inputs digest `8af1f353…`, and
+`verification/receipts/idris2-abi-6b104b9-idris2x.adoc`: Idris2 0.8.0
+through idris2x, same inputs digest. Both are local agent-session runs; the
+CI lane `idris2-proofs.yml` has no recorded green run yet.
 
 | LIN-3
 | The contract is usable: a client covering every branch (established, first
@@ -66,8 +70,10 @@ write or read error) typechecks. (`src/interface/Abi/Client.idr`)
 | `proven`
 | n/a | n/a | n/a
 | `verification/receipts/idris2-abi-d0d364d.adoc`: Idris2 0.7.0 on commit
-`d0d364d`, inputs digest `8af1f353…`. A local agent-session run; no CI lane
-yet.
+`d0d364d`, inputs digest `8af1f353…`, and
+`verification/receipts/idris2-abi-6b104b9-idris2x.adoc`: Idris2 0.8.0
+through idris2x, same inputs digest. Both are local agent-session runs; the
+CI lane `idris2-proofs.yml` has no recorded green run yet.
 
 | CORR-1
 | The Zig wrapper implements `Abi.Tls`. Until it does, LIN-2 protects Idris2
@@ -124,15 +130,24 @@ row 12).
   X.509 validation are BoringSSL's; `docs/security/TLS-WRAPPER-SECURITY.adoc`
   §1 lists what is taken from it. No claim above depends on it: LIN-1 to LIN-3
   are about the contract, not the library.
-* *Idris2 0.7.0*: its elaborator and quantity (QTT) checker are trusted for
-  LIN-1 to LIN-3. A `failing` block is a claim that elaboration fails with the
-  stated error, so LIN-2 trusts the same checker to reject.
-* *Deviation (§6), state `open`*: Idris2 was built from source in an agent
-  session (tag `v0.7.0`, commit `27780073`, with Debian Chez Scheme
-  `9.5.8`), not installed from the Guix manifest or the
-  container, and no CI lane runs `just proof-check-idris2` yet. Closing it
-  means provisioning Idris2 through Guix or the container and adding the
-  lane.
+* *Idris2 0.7.0 and 0.8.0*: their elaborator and quantity (QTT) checker are
+  trusted for LIN-1 to LIN-3. A `failing` block is a claim that elaboration
+  fails with the stated error, so LIN-2 trusts the same checker to reject.
+* *Deviation (§6), state `open`*: the two receipts come from agent-session
+  builds, not the Guix manifest or the container (0.7.0 from tag `v0.7.0`,
+  commit `27780073`, on Debian Chez Scheme `9.5.8`; 0.8.0 from an idris2x
+  capsule built in the session, as its receipt records). The CI lane now
+  exists: `.github/workflows/idris2-proofs.yml` runs `scripts/check-proofs.sh
+  idris2` in the estate Guix CI image (pinned by digest), with Idris2 0.7.0
+  from the estate Guix channel pinned in `build/channels.scm`, a copy of the
+  canon template. The deviation closes with the first green run of that lane
+  on `main`, recorded here with its run id. The lane could not be run before
+  push: Codeberg refuses this session's egress address, so `guix
+  time-machine` cannot fetch the `guix` channel here.
+* *idris2x*: the estate toolchain launcher (`metadatastician/idris2x`)
+  publishes no signed channel yet. When it does, the lane can pin 0.8.0
+  through `idris2x pin` instead; until then the 0.8.0 receipt is a forward
+  check, not the gate.
 
 == Verification commands
 

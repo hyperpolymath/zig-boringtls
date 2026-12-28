@@ -1,0 +1,102 @@
+# This workflow is managed by gh actions-lock.
+# SPDX-License-Identifier: MPL-2.0
+# SPDX-FileCopyrightText: 2026 Jonathan D.A. Jewell
+#
+# Idris2 proof lane: type-checks the handle-lifecycle contract
+# (src/interface/Abi/{Tls,Client,Misuse}.idr, claims LIN-1 to LIN-3 in
+# docs/status/PROOF-STATUS.adoc) through scripts/check-proofs.sh, the same
+# harness `just proof-check-idris2` runs.
+#
+# Toolchain route (PROOF-POLICY section 6, "CI: through the repo's Guix
+# manifest or its container"): the job runs in the estate Guix CI image, pinned
+# by digest (canon: the :guix-ci-* keys of metadatastician/standards
+# 3-practice/provisioning/provisioning-standard_praxis.deed), and Idris2 0.7.0
+# comes from the estate Guix channel (hyperpolymath/guix-channel, module
+# (estate packages idris)) at the pin in build/channels.scm, a copy of the canon
+# template. `guix time-machine -C` authenticates every channel against its
+# introduction, so an unauthenticated or unreachable channel fails the job.
+# There is deliberately NO fallback to another installer: a fallback would turn
+# a failed authentication into a green job on an unpinned tool. The pattern is
+# standards' .github/workflows/echidna-verify.yml, job idris2-standards.
+name: Idris2 proofs
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    paths:
+      - 'src/interface/**'
+      - 'verification/**'
+      - 'scripts/check-proofs.sh'
+      - 'scripts/scan-dangerous.sh'
+      - 'build/channels.scm'
+      - 'build/manifest.scm'
+      - '.github/workflows/idris2-proofs.yml'
+  schedule:
+    # Weekly re-check, so a moved channel or image shows up without a code change.
+    - cron: '17 5 * * 2'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  idris2:
+    name: Idris2 - handle-lifecycle contract
+    runs-on: ubuntu-24.04
+    # `container:` is evaluated before checkout, so the digest is a literal here.
+    # It must equal :guix-ci-image-digest in the canon deed; re-pin only from there.
+    # --privileged: guix-daemon builds in a chroot, which needs CAP_SYS_ADMIN.
+    container:
+      image: ghcr.io/metadatastician/guix-ci@sha256:92ba6dfb5088e7a6a5dedd7b74eb4e5b9e70d8de083b0a72041530906a6bf3b6
+      options: --privileged
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Start the Guix daemon and install Idris2 0.7.0 from the estate channel (fail-closed)
+        shell: bash
+        env:
+          CHANNELS: build/channels.scm
+          IDRIS2_WANT: "0.7.0"
+          PROFILE_DIR: /opt/idris2-guix
+        run: |
+          set -euo pipefail
+          [ -f "$CHANNELS" ] || { echo "::error file=$CHANNELS::channels file is missing"; exit 1; }
+          grep -q "(name 'estate)" "$CHANNELS" || { echo "::error file=$CHANNELS::no estate channel; idris2 cannot resolve"; exit 1; }
+          guix --version | head -n 1
+          guix-ci-daemon > "$RUNNER_TEMP/guix-daemon.log" 2>&1 &
+          for _ in $(seq 1 30); do
+            [ -S /var/guix/daemon-socket/socket ] && break
+            sleep 1
+          done
+          if [ ! -S /var/guix/daemon-socket/socket ]; then
+            cat "$RUNNER_TEMP/guix-daemon.log"
+            echo "::error::guix-daemon did not start"
+            exit 1
+          fi
+          guix time-machine -C "$CHANNELS" -- package -p "$PROFILE_DIR" \
+            -i idris2 chez-scheme gmp gcc-toolchain
+          got=$("$PROFILE_DIR/bin/idris2" --version)
+          echo "$got"
+          case "$got" in
+            *"$IDRIS2_WANT"*) ;;
+            *) echo "::error::expected Idris2 $IDRIS2_WANT from the estate channel, got: $got"; exit 1 ;;
+          esac
+          echo "$PROFILE_DIR/bin" >> "$GITHUB_PATH"
+
+      - name: Type-check the contract (fail-closed)
+        shell: bash
+        run: |
+          set -euo pipefail
+          idris2 --version | tee "$RUNNER_TEMP/idris2-proofs.log"
+          sha256sum "$(readlink -f "$(command -v idris2)")" | tee -a "$RUNNER_TEMP/idris2-proofs.log"
+          bash scripts/check-proofs.sh idris2 2>&1 | tee -a "$RUNNER_TEMP/idris2-proofs.log"
