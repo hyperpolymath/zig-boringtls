@@ -83,8 +83,21 @@ jobs:
             echo "::error::guix-daemon did not start"
             exit 1
           fi
-          guix time-machine -C "$CHANNELS" -- package -p "$PROFILE_DIR" \
-            -i idris2 chez-scheme gmp gcc-toolchain
+          # On failure, print the Guix build log tail: without this the
+          # job burns ~33 minutes (channel authentication + building
+          # Idris2 from source; the estate channel has no substitutes)
+          # and reports only "build of idris2-0.7.0.drv failed", with
+          # the actual error locked in /var/log/guix inside the
+          # container. Fail-closed is unchanged.
+          if ! guix time-machine -C "$CHANNELS" -- package -p "$PROFILE_DIR" \
+            -i idris2 chez-scheme gmp gcc-toolchain; then
+            echo "::error::guix install failed; build log tail follows"
+            for log in $(ls -t /var/log/guix/drvs/*/*.gz 2>/dev/null | head -n 3); do
+              echo "--- $log"
+              zcat "$log" 2>/dev/null | tail -n 100 || true
+            done
+            exit 1
+          fi
           got=$("$PROFILE_DIR/bin/idris2" --version)
           echo "$got"
           case "$got" in
