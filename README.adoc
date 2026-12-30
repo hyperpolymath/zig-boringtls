@@ -154,7 +154,7 @@ contract yet.
 | BoringSSL's own `crypto_test`/`ssl_test` run against this build | OPEN
 | Interop with OpenSSL, real Gemini servers and DoH endpoints | OPEN
 | DoQ (QUIC): BoringSSL's QUIC API is available but not wrapped | OPEN
-| Handle lifecycle as an Idris2 contract with linear handles (`src/interface/Abi/`) | PROVEN locally on Idris2 0.7.0 and 0.8.0 (`docs/status/PROOF-STATUS.adoc` LIN-1 to LIN-3; CI lane added, no green run recorded yet)
+| Handle lifecycle as an Idris2 contract with linear handles (`src/interface/Abi/`) | PROVEN on Idris2 0.7.0 in CI (run `52677913702` on `main`) and locally on 0.7.0 and 0.8.0 (`docs/status/PROOF-STATUS.adoc` LIN-1 to LIN-3)
 | The Zig wrapper implementing that contract (an Idris2 binding over a C ABI) | OPEN
 | External security review | OPEN
 |===
