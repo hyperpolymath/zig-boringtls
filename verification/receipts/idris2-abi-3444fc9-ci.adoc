@@ -1,0 +1,55 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+// Copyright (c) Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+= Receipt: Idris2 handle-lifecycle contract in CI on `main` (LIN-1 to LIN-3)
+
+A record of one checker run, with the fields PROOF-POLICY §8.5.1 names. These
+are engineering claims, off the Proof Witness Grade ladder (§8.1), so this is
+a plain record and not a `proof-receipt` praxis deed. State: *current*. It is
+the first green run of the CI lane on `main`, and it closes the PROOF-STATUS §6
+deviation. It supersedes neither `idris2-abi-d0d364d.adoc` (Idris2 0.7.0,
+local) nor `idris2-abi-6b104b9-idris2x.adoc` (Idris2 0.8.0, local), because the
+inputs are byte-identical to theirs. It is the one of the three that was built
+from the Guix pins rather than in an agent session.
+
+[cols="1,3"]
+|===
+| Repository | `hyperpolymath/zig-boringtls`
+| Source commit | `3444fc9044ba1355745c22c15eac1b20696c18a9` (`main`, the squash of #26; the inputs are unchanged since `d0d364d`)
+| Checker | Idris 2, version 0.7.0, built from source by `guix time-machine -C build/channels.scm`: package `idris2-0.7.0` from the estate channel `hyperpolymath/guix-channel` at `e776076ecbf17e3c6872dfa9652aefd542276211` (store path `/gnu/store/3z6d45fwvmahn58nr0h8khnb9wiyvan3-idris2-0.7.0`, `bin/idris2` sha256 `66471822b968dc5d01e2936de0bbe3e28903efdb137341a0a66d25f575a5b5cd`), on the `guix` channel at `ae77aeb`
+| Channel authentication | Guix authenticated both channels before building: `guix` `9edb3f6` to `ae77aeb`, and `estate` from its introduction `4b91d37` to `e776076` (4 commits, each signed under the key in that channel's `.guix-authorizations`)
+| Image | `ghcr.io/metadatastician/guix-ci@sha256:92ba6dfb5088e7a6a5dedd7b74eb4e5b9e70d8de083b0a72041530906a6bf3b6` (GNU Guix 1.5.0), pinned by digest in `.github/workflows/idris2-proofs.yml`
+| Invocation | `bash scripts/check-proofs.sh idris2` (each module: `cd src/interface && idris2 --check Abi/<M>.idr`, pass = exit 0, no `Error:` line, and `scripts/scan-dangerous.sh` clean on the module)
+| Inputs digest | `8af1f353607c62b0302b218ca2d4edf23edcfa71ce8418d46236a7df3dcae581` (`metadatastician/standards` `scripts/proof-inputs-sha256.sh` at `3444fc9`; equal to both earlier receipts')
+| Axioms | none (no `postulate`, `believe_me` or `assert_total`; every module `%default total`)
+| Result | PASS: 3 of 3 gated modules; every `.idr` file under `src/interface` listed
+| Mutation sweep | not run in CI. The 7-of-7 sweep is recorded in the two local receipts against these same inputs.
+| Run | CI, GitHub Actions workflow `Idris2 proofs`, run `52677913702`, job `163024659461`, 2026-12-30 04:28 to 05:08 UTC: https://github.com/hyperpolymath/zig-boringtls/actions/runs/52677913702/job/163024659461
+|===
+
+The same `bin/idris2` hash came out of the lane's run on the PR head
+`69f00d9` (run `52663011048`), a separate build of the same pinned
+derivation.
+
+== Inputs manifest
+
+----
+c840dfc995bb2b6433f0481de5cd7ea1ce54a1a230045766186cdffcc4a6feaa  src/interface/Abi/Client.idr
+369c5023bdd26ff7553faa6c7b4580bcac15d265251a68e64b40a31b42080be2  src/interface/Abi/Misuse.idr
+b0ffe33bba4fd20689d83553866d1bc7a27b402760c242e408f2c892ed8ad44d  src/interface/Abi/Tls.idr
+----
+
+== Checker output
+
+----
+=== idris2 proof check ===
+Idris 2, version 0.7.0
+
+  src/interface                  Abi/Tls.idr              PASS
+  src/interface                  Abi/Client.idr           PASS
+  src/interface                  Abi/Misuse.idr           PASS
+
+=== manifest coverage (src/interface verification/proofs/idris2) ===
+  all 3 .idr file(s) accounted for
+
+RESULT: PASS -- gated modules compile; quarantined modules still fail as recorded
+----
